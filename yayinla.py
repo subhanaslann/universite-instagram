@@ -14,6 +14,7 @@ Instagram Content Publishing akisi:
   GET  /{id}?status_code  -> FINISHED olmasini bekle
   POST /me/media_publish  -> yayinla
 """
+import datetime as dt
 import json
 import os
 import random
@@ -29,7 +30,13 @@ RAW = os.getenv("RAW_KOK", "")  # orn. https://raw.githubusercontent.com/kullani
 KURU = os.getenv("KURU", "") == "1"
 
 # Hesaplar arasi bekleme (saniye). Hepsi ayni anda atmasin diye.
-GECIKME_MIN, GECIKME_MAX = 45, 150
+GECIKME_MIN, GECIKME_MAX = 15, 45
+
+# Bir hesabin iki gonderisi arasindaki EN AZ sure (dakika).
+# GitHub cron'u garanti etmedigi icin zamanlama buna gore yapiliyor:
+# workflow sik tetiklenir, gercek araligi bu esik belirler. Boylece
+# atlanan tetiklemeler bir sonrakinde telafi edilir.
+ARALIK_DK = int(os.getenv("ARALIK_DK", "60"))
 
 
 def yukle(ad, varsayilan):
@@ -69,6 +76,17 @@ def yayinla_tek(slug, bilgi, token_bilgi, durum):
     if not kalan:
         print(f"  [{slug}] tum fotograflar yayinlandi ({len(yayinlanan)}/{len(bilgi['fotograflar'])})")
         return None
+
+    # Aralik kontrolu — cron ne siklikta tetiklenirse tetiklensin,
+    # bir hesap ARALIK_DK dakikadan sik gonderi atmaz.
+    son = durum.get(slug, {}).get("son_yayin")
+    if son:
+        gecen = (dt.datetime.now(dt.timezone.utc)
+                 - dt.datetime.fromisoformat(son)).total_seconds() / 60
+        if gecen < ARALIK_DK:
+            print(f"  [{slug}] son gonderiden {gecen:.0f} dk gecti "
+                  f"({ARALIK_DK} dk bekleniyor) — atlandi")
+            return None
 
     dosya = kalan[0]
     url = f"{RAW}/fotograflar/{slug}/{dosya}"
@@ -142,7 +160,9 @@ def main():
     for i, slug in enumerate(aktif):
         sonuc = yayinla_tek(slug, katalog[slug], tokenlar[slug], durum)
         if sonuc:
-            durum.setdefault(slug, {}).setdefault("yayinlanan", []).append(sonuc)
+            k = durum.setdefault(slug, {})
+            k.setdefault("yayinlanan", []).append(sonuc)
+            k["son_yayin"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             degisti = True
         # son hesaptan sonra bekleme
         if i < len(aktif) - 1 and not KURU:

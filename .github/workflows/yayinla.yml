@@ -2,8 +2,11 @@ name: Instagram Yayin
 
 on:
   schedule:
-    # Her 30 dakikada bir. GitHub yogunlukta birkac dakika geciktirebilir.
-    - cron: "*/30 * * * *"
+    # DIKKAT: GitHub schedule olayini GARANTI ETMIYOR — yogunlukta gecikebilir
+    # veya tamamen atlanabilir. Bu yuzden 30 dakikada bir degil, 5 dakikada bir
+    # tetikleniyor; gercek yayin araligini yayinla.py icindeki ARALIK_DK esigi
+    # belirliyor. Atlanan tetiklemeler bir sonrakinde kendiliginden telafi olur.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       kuru:

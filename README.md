@@ -6,8 +6,22 @@ kullanır (Instagram API with Instagram Login).
 
 ## Nasıl çalışır
 
-GitHub Actions her 30 dakikada bir çalışır ve token'ı olan her hesap için
-sıradaki fotoğrafı yayınlar:
+GitHub Actions **5 dakikada bir** tetiklenir, ama her hesap **saatte en fazla
+bir** gönderi atar. Bu ayrımın sebebi: GitHub `schedule` olayını garanti
+etmiyor — yoğunlukta 20-40 dakika gecikebiliyor, hatta çalışmayı tamamen
+düşürebiliyor. Bu yüzden zamanlama cron'a değil koda bırakıldı:
+
+```
+cron 5 dk'da bir tetikler
+   └─ script sorar: bu hesabın son gönderisinden 60 dk geçti mi?
+        ├─ geçtiyse  -> yayınla
+        └─ geçmediyse -> atla
+```
+
+Böylece atlanan tetiklemeler bir sonrakinde telafi olur; hiçbir fotoğraf
+düşmez. Aralık `ARALIK_DK` ortam değişkeniyle değiştirilebilir.
+
+Yayın akışı:
 
 ```
 POST /me/media          → medya konteyneri oluştur (image_url + caption)
@@ -52,11 +66,11 @@ Actions → Instagram Yayin → Run workflow → `kuru` işaretli.
 
 ## Sınırlar
 
-- Hesap başına **24 saatte 100 gönderi** (Instagram API limiti). Her tur
-  hesap başına 1 gönderi attığı için 30 dakikalık aralıkta günde 48 olur —
-  limitin altında.
+- Hesap başına **24 saatte 100 gönderi** (Instagram API limiti). Saatte bir
+  gönderiyle günde 24 olur — limitin çok altında.
+- 20 fotoğraf × 1 saat = hesap başına **~20 saat**.
 - Token'lar **60 gün** geçerli. Süresi dolmadan yenilenmeli.
-- GitHub cron dakikası tam tutmaz, yoğunlukta birkaç dakika gecikebilir.
+- GitHub cron'u garanti değil; tasarım bunu tolere ediyor (yukarıya bak).
 
 ## Fotoğraflar hakkında
 
