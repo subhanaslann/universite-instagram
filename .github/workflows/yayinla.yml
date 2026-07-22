@@ -1,0 +1,55 @@
+name: Instagram Yayin
+
+on:
+  schedule:
+    # Her 30 dakikada bir. GitHub yogunlukta birkac dakika geciktirebilir.
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "Kuru calisma (hicbir sey yayinlanmaz, sadece ne yapilacagi yazilir)"
+        type: boolean
+        default: true
+
+# durum.json'u geri commit edebilmek icin yazma izni
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bagimliliklar
+        run: pip install --quiet requests
+
+      - name: Yayinla
+        env:
+          IG_TOKENS: ${{ secrets.IG_TOKENS }}
+          RAW_KOK: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
+          KURU: ${{ inputs.kuru && '1' || '' }}
+        run: python yayinla.py
+
+      - name: Durumu kaydet
+        if: success()
+        run: |
+          if [[ -n "$(git status --porcelain durum.json)" ]]; then
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add durum.json
+            git commit -m "durum: $(date -u '+%Y-%m-%d %H:%M') UTC turu"
+            git push
+          else
+            echo "durum.json degismedi, commit yok"
+          fi
