@@ -1,44 +1,51 @@
 {
  "altinbas": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-dis-cephe.jpg"
   ],
-  "son_yayin": "2026-07-22T02:46:10+00:00"
+  "son_yayin": "2026-07-22T04:14:30+00:00"
  },
  "demiroglu": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-kampus.jpg"
   ],
-  "son_yayin": "2026-07-22T02:47:07+00:00"
+  "son_yayin": "2026-07-22T04:15:19+00:00"
  },
  "koc": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-dis-cephe.jpg"
   ],
-  "son_yayin": "2026-07-22T02:47:56+00:00"
+  "son_yayin": "2026-07-22T04:15:56+00:00"
  },
  "beykent": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-dis-cephe.jpg"
   ],
-  "son_yayin": "2026-07-22T02:48:22+00:00"
+  "son_yayin": "2026-07-22T04:16:31+00:00"
  },
  "rumeli": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-dis-cephe.jpg"
   ],
-  "son_yayin": "2026-07-22T02:49:02+00:00"
+  "son_yayin": "2026-07-22T04:17:08+00:00"
  },
  "iuc": {
   "yayinlanan": [
-   "01-dis-cephe.jpg"
+   "01-dis-cephe.jpg",
+   "02-dis-cephe.jpg"
   ],
-  "son_yayin": "2026-07-22T02:49:43+00:00"
+  "son_yayin": "2026-07-22T04:17:43+00:00"
  },
  "sisli": {
   "yayinlanan": [
-   "01-kampus.jpg"
+   "01-kampus.jpg",
+   "02-kampus.jpg"
   ],
-  "son_yayin": "2026-07-22T02:50:17+00:00"
+  "son_yayin": "2026-07-22T04:18:10+00:00"
  }
 }
